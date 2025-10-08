@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全能图片格式转换工具</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .control-panel {
+            background: var(--light-color);
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .preview-panel {
+            background: var(--light-color);
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, button {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #fd7e14);
+            color: #212529;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #e83e8c);
+        }
+        
+        .file-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background: white;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            gap: 10px;
+            transition: background-color 0.2s;
+        }
+        
+        .file-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .file-checkbox {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .file-name {
+            flex: 1;
+            font-size: 14px;
+            min-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .file-size {
+            color: #6c757d;
+            font-size: 12px;
+            min-width: 60px;
+        }
+        
+        .file-format {
+            min-width: 120px;
+        }
+        
+        .file-format select {
+            width: 100%;
+            padding: 6px;
+            font-size: 12px;
+        }
+        
+        .file-dimensions {
+            display: flex;
+            gap: 5px;
+            min-width: 180px;
+        }
+        
+        .file-dimensions input {
+            width: 70px;
+            padding: 6px;
+            font-size: 12px;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 5px;
+            min-width: 120px;
+        }
+        
+        .file-actions button {
+            padding: 6px 10px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        
+        .remove-file {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .batch-controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .batch-controls select {
+            flex: 2;
+        }
+        
+        .batch-controls button {
+            flex: 1;
+        }
+        
+        .preview-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .preview-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .preview-img {
+            max-width: 100%;
+            max-height: 200px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: zoom-in;
+            transition: transform 0.3s ease;
+        }
+        
+        .preview-img:hover {
+            transform: scale(1.02);
+        }
+        
+        .file-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .format-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .download-section {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .download-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+            border-radius: 6px;
+            margin: 5px 0;
+        }
+        
+        .download-info {
+            flex: 1;
+        }
+        
+        .download-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .download-format {
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+        
+        .modal-content {
+            position: relative;
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 1200px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .modal-img {
+            width: 100%;
+            height: auto;
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .zoom-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .zoom-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+        }
+        
+        .global-settings {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #e9ecef;
+        }
+        
+        .global-settings h4 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+        
+        .size-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .quality-control {
+            display: none;
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .content {
+                padding: 15px;
+                gap: 20px;
+            }
+            
+            .control-panel, .preview-panel {
+                padding: 15px;
+            }
+            
+            .file-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .file-name {
+                min-width: 100%;
+                order: 1;
+            }
+            
+            .file-size {
+                order: 2;
+            }
+            
+            .file-format {
+                min-width: 120px;
+                order: 3;
+            }
+            
+            .file-dimensions {
+                min-width: 150px;
+                order: 4;
+            }
+            
+            .file-actions {
+                min-width: 100%;
+                order: 5;
+                justify-content: flex-end;
+            }
+            
+            .batch-controls {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .size-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+            
+            .close {
+                right: 15px;
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🖼️ 全能图片格式转换工具</h1>
+            <p>支持 PNG、JPG、JPEG、ICO、GIF、SVG、WEBP、BMP 等格式 | 多文件批量处理</p>
+        </div>
+        
+        <div class="content">
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <div class="form-group">
+                    <label for="imageInput">📁 选择图片文件 (支持多选)</label>
+                    <input type="file" id="imageInput" accept="image/*" multiple>
+                </div>
+                
+                <div class="file-list" id="fileList" style="display: none;">
+                    <h4>已选择文件:</h4>
+                    <div id="fileItems"></div>
+                </div>
+
+                <div class="global-settings">
+                    <h4>⚙️ 全局设置</h4>
+                    <div class="form-group">
+                        <label>📏 输出尺寸 (像素)</label>
+                        <div class="size-inputs">
+                            <input type="number" id="width" placeholder="宽度" min="1">
+                            <input type="number" id="height" placeholder="高度" min="1">
+                        </div>
+                        <small>留空保持原尺寸（应用到所有文件）</small>
+                    </div>
+                    
+                    <div class="form-group quality-control" id="qualityControl">
+                        <label for="quality">🎚️ 图片质量 (JPEG/WEBP)</label>
+                        <input type="range" id="quality" min="0.1" max="1" step="0.1" value="0.8">
+                        <span id="qualityValue">80%</span>
+                    </div>
+                </div>
+
+                <div class="batch-controls" id="batchControls" style="display: none;">
+                    <select id="batchFormat">
+                        <option value="png">PNG</option>
+                        <option value="jpeg">JPEG</option>
+                        <option value="webp">WEBP</option>
+                        <option value="bmp">BMP</option>
+                        <option value="ico">ICO</option>
+                        <option value="gif">GIF</option>
+                    </select>
+                    <button class="btn-success" onclick="batchConvertAll()">所有图片统一转换为指定格式</button>
+                </div>
+                
+                <div class="action-buttons" id="actionButtons" style="display: none;">
+                    <button id="convertBtn" onclick="convertSelectedImages()">🚀 转换选中文件</button>
+                    <button class="btn-warning" onclick="selectAllFiles()">全选/取消全选</button>
+                    <button class="btn-danger" onclick="clearAllFiles()">清空所有文件</button>
+                </div>
+                
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div class="alert alert-success" id="successAlert">转换成功！</div>
+                <div class="alert alert-error" id="errorAlert">转换失败，请重试。</div>
+
+                <div class="download-section" id="downloadSection" style="display: none;">
+                    <h4>下载链接:</h4>
+                    <div id="downloadLinks"></div>
+                </div>
+            </div>
+            
+            <!-- 预览面板 -->
+            <div class="preview-panel">
+                <h3>👀 图片预览</h3>
+                <div class="preview-container" id="previewContainer">
+                    <div id="noPreview">请选择图片文件查看预览</div>
+                </div>
+                
+                <div class="format-badges">
+                    <div class="badge">PNG</div>
+                    <div class="badge">JPG</div>
+                    <div class="badge">JPEG</div>
+                    <div class="badge">ICO</div>
+                    <div class="badge">GIF</div>
+                    <div class="badge">SVG</div>
+                    <div class="badge">WEBP</div>
+                    <div class="badge">BMP</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div class="modal" id="imageModal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-content">
+            <img class="modal-img" id="modalImg">
+        </div>
+        <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomImage(0.8)">缩小</button>
+            <button class="zoom-btn" onclick="zoomImage(1)">重置</button>
+            <button class="zoom-btn" onclick="zoomImage(1.2)">放大</button>
+        </div>
+    </div>
+
+    <script>
+        let currentFiles = [];
+        let currentZoom = 1;
+        let allSelected = false;
+
+        // DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageInput = document.getElementById('imageInput');
+            const qualitySlider = document.getElementById('quality');
+            const qualityValue = document.getElementById('qualityValue');
+
+            // 更新质量显示
+            qualitySlider.addEventListener('input', function() {
+                qualityValue.textContent = Math.round(this.value * 100) + '%';
+            });
+
+            // 图片选择事件
+            imageInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files.length > 0) {
+                    const newFiles = Array.from(e.target.files);
+                    
+                    // 检查重复文件
+                    newFiles.forEach(file => {
+                        const isDuplicate = currentFiles.some(existingFile => 
+                            existingFile.name === file.name && existingFile.size === file.size
+                        );
+                        
+                        if (!isDuplicate) {
+                            // 为每个文件添加默认设置
+                            file.checked = true;
+                            file.targetFormat = 'png';
+                            file.customWidth = '';
+                            file.customHeight = '';
+                            
+                            // 读取图片尺寸
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const img = new Image();
+                                img.onload = function() {
+                                    file.originalWidth = img.width;
+                                    file.originalHeight = img.height;
+                                    updateFileList();
+                                    updatePreviews();
+                                };
+                                img.src = e.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                            
+                            currentFiles.push(file);
+                        }
+                    });
+                    
+                    updateUI();
+                }
+            });
+        });
+
+        // 更新UI显示
+        function updateUI() {
+            const fileList = document.getElementById('fileList');
+            const actionButtons = document.getElementById('actionButtons');
+            const batchControls = document.getElementById('batchControls');
+            
+            fileList.style.display = currentFiles.length > 0 ? 'block' : 'none';
+            actionButtons.style.display = currentFiles.length > 0 ? 'flex' : 'none';
+            batchControls.style.display = currentFiles.length > 0 ? 'flex' : 'none';
+            
+            // 显示第一个图片的尺寸作为默认值
+            if (currentFiles.length > 0 && currentFiles[0].originalWidth) {
+                const widthInput = document.getElementById('width');
+                const heightInput = document.getElementById('height');
+                widthInput.placeholder = currentFiles[0].originalWidth;
+                heightInput.placeholder = currentFiles[0].originalHeight;
+            }
+        }
+
+        // 更新文件列表
+        function updateFileList() {
+            const fileItems = document.getElementById('fileItems');
+            fileItems.innerHTML = '';
+            
+            currentFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <input type="checkbox" class="file-checkbox" ${file.checked ? 'checked' : ''} 
+                           onchange="toggleFileSelection(${index}, this.checked)">
+                    <span class="file-name" title="${file.name}">${file.name}</span>
+                    <span class="file-size">${(file.size / 1024).toFixed(1)} KB</span>
+                    <div class="file-format">
+                        <select onchange="updateFileFormat(${index}, this.value)">
+                            <option value="png" ${file.targetFormat === 'png' ? 'selected' : ''}>PNG</option>
+                            <option value="jpeg" ${file.targetFormat === 'jpeg' ? 'selected' : ''}>JPEG</option>
+                            <option value="webp" ${file.targetFormat === 'webp' ? 'selected' : ''}>WEBP</option>
+                            <option value="bmp" ${file.targetFormat === 'bmp' ? 'selected' : ''}>BMP</option>
+                            <option value="ico" ${file.targetFormat === 'ico' ? 'selected' : ''}>ICO</option>
+                            <option value="gif" ${file.targetFormat === 'gif' ? 'selected' : ''}>GIF</option>
+                        </select>
+                    </div>
+                    <div class="file-dimensions">
+                        <input type="number" placeholder="${file.originalWidth || '宽'}" min="1" value="${file.customWidth || ''}" 
+                               onchange="updateFileDimensions(${index}, 'width', this.value)">
+                        <span>×</span>
+                        <input type="number" placeholder="${file.originalHeight || '高'}" min="1" value="${file.customHeight || ''}" 
+                               onchange="updateFileDimensions(${index}, 'height', this.value)">
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn-success" onclick="convertSingleFile(${index})">转换并下载</button>
+                        <button class="btn-danger" onclick="removeFile(${index})">删除</button>
+                    </div>
+                `;
+                fileItems.appendChild(fileItem);
+            });
+            
+            updateUI();
+        }
+
+        // 更新预览
+        function updatePreviews() {
+            const previewContainer = document.getElementById('previewContainer');
+            previewContainer.innerHTML = '';
+            
+            if (currentFiles.length === 0) {
+                previewContainer.innerHTML = '<div id="noPreview">请选择图片文件查看预览</div>';
+                return;
+            }
+
+            currentFiles.forEach((file, index) => {
+                if (!file.checked) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    
+                    const img = new Image();
+                    img.onload = function() {
+                        previewItem.innerHTML = `
+                            <div class="file-info">
+                                <strong>${file.name}</strong><br>
+                                原尺寸: ${img.width} × ${img.height} px<br>
+                                格式: ${file.type || '未知'} | 大小: ${(file.size / 1024).toFixed(1)} KB<br>
+                                目标格式: ${file.targetFormat.toUpperCase()} | 
+                                目标尺寸: ${file.customWidth || file.originalWidth || '原宽'} × ${file.customHeight || file.originalHeight || '原高'}
+                            </div>
+                            <img class="preview-img" src="${e.target.result}" 
+                                 alt="${file.name}" 
+                                 onclick="openModal('${e.target.result}')">
+                        `;
+                    };
+                    img.src = e.target.result;
+                    
+                    previewContainer.appendChild(previewItem);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 切换文件选择状态
+        function toggleFileSelection(index, checked) {
+            if (currentFiles[index]) {
+                currentFiles[index].checked = checked;
+                updatePreviews();
+            }
+        }
+
+        // 更新文件的目标格式
+        function updateFileFormat(index, format) {
+            if (currentFiles[index]) {
+                currentFiles[index].targetFormat = format;
+                updatePreviews();
+            }
+        }
+
+        // 更新文件的尺寸设置
+        function updateFileDimensions(index, dimension, value) {
+            if (currentFiles[index]) {
+                if (dimension === 'width') {
+                    currentFiles[index].customWidth = value;
+                } else {
+                    currentFiles[index].customHeight = value;
+                }
+                updatePreviews();
+            }
+        }
+
+        // 移除文件
+        function removeFile(index) {
+            currentFiles.splice(index, 1);
+            document.getElementById('imageInput').value = '';
+            updateFileList();
+            updatePreviews();
+        }
+
+        // 全选/取消全选
+        function selectAllFiles() {
+            allSelected = !allSelected;
+            currentFiles.forEach(file => {
+                file.checked = allSelected;
+            });
+            updateFileList();
+            updatePreviews();
+        }
+
+        // 清空所有文件
+        function clearAllFiles() {
+            currentFiles = [];
+            document.getElementById('imageInput').value = '';
+            updateFileList();
+            updatePreviews();
+            document.getElementById('downloadSection').style.display = 'none';
+        }
+
+        // 转换选中文件
+        function convertSelectedImages() {
+            const selectedFiles = currentFiles.filter(file => file.checked);
+            
+            if (selectedFiles.length === 0) {
+                showAlert('errorAlert', '请先选择要转换的文件！');
+                return;
+            }
+
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadLinks = document.getElementById('downloadLinks');
+            downloadLinks.innerHTML = '';
+            
+            let successCount = 0;
+            const totalFiles = selectedFiles.length;
+
+            // 使用Promise.all并行处理所有文件
+            Promise.all(selectedFiles.map((file, index) => {
+                return convertSingleImage(file)
+                    .then(result => {
+                        updateProgress(((index + 1) / totalFiles) * 100);
+                        if (result) {
+                            successCount++;
+                            
+                            // 创建下载链接
+                            const downloadItem = document.createElement('div');
+                            downloadItem.className = 'download-item';
+                            downloadItem.innerHTML = `
+                                <div class="download-info">
+                                    <div class="download-name">${result.filename}</div>
+                                    <div class="download-format">${file.targetFormat.toUpperCase()} | ${result.size}</div>
+                                </div>
+                                <a href="${result.dataURL}" download="${result.filename}">
+                                    <button style="padding: 8px 15px; font-size: 14px;">下载</button>
+                                </a>
+                            `;
+                            downloadLinks.appendChild(downloadItem);
+                        }
+                        return result;
+                    })
+                    .catch(error => {
+                        console.error(`转换失败 ${file.name}:`, error);
+                        return null;
+                    });
+            })).then(() => {
+                updateProgress(100);
+                downloadSection.style.display = 'block';
+                
+                if (successCount > 0) {
+                    showAlert('successAlert', `成功转换 ${successCount}/${totalFiles} 个文件！`);
+                } else {
+                    showAlert('errorAlert', '所有文件转换失败！');
+                }
+            });
+        }
+
+        // 统一批量转换所有图片为指定格式
+        function batchConvertAll() {
+            const selectedFiles = currentFiles.filter(file => file.checked);
+            
+            if (selectedFiles.length === 0) {
+                showAlert('errorAlert', '请先选择要转换的文件！');
+                return;
+            }
+
+            const batchFormat = document.getElementById('batchFormat').value;
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadLinks = document.getElementById('downloadLinks');
+            downloadLinks.innerHTML = '';
+            
+            let successCount = 0;
+            const totalFiles = selectedFiles.length;
+
+            // 使用Promise.all并行处理所有文件
+            Promise.all(selectedFiles.map((file, index) => {
+                return convertSingleImage(file, batchFormat)
+                    .then(result => {
+                        updateProgress(((index + 1) / totalFiles) * 100);
+                        if (result) {
+                            successCount++;
+                            
+                            // 创建下载链接
+                            const downloadItem = document.createElement('div');
+                            downloadItem.className = 'download-item';
+                            downloadItem.innerHTML = `
+                                <div class="download-info">
+                                    <div class="download-name">${result.filename}</div>
+                                    <div class="download-format">${batchFormat.toUpperCase()} | ${result.size}</div>
+                                </div>
+                                <a href="${result.dataURL}" download="${result.filename}">
+                                    <button style="padding: 8px 15px; font-size: 14px;">下载</button>
+                                </a>
+                            `;
+                            downloadLinks.appendChild(downloadItem);
+                        }
+                        return result;
+                    })
+                    .catch(error => {
+                        console.error(`转换失败 ${file.name}:`, error);
+                        return null;
+                    });
+            })).then(() => {
+                updateProgress(100);
+                downloadSection.style.display = 'block';
+                
+                if (successCount > 0) {
+                    showAlert('successAlert', `成功将 ${successCount}/${totalFiles} 个文件统一转换为 ${batchFormat.toUpperCase()} 格式！`);
+                } else {
+                    showAlert('errorAlert', '所有文件转换失败！');
+                }
+            });
+        }
+
+        // 转换单个文件并立即下载
+        function convertSingleFile(index) {
+            const file = currentFiles[index];
+            if (!file) return;
+            
+            convertSingleImage(file)
+                .then(result => {
+                    if (result) {
+                        // 直接下载文件
+                        const link = document.createElement('a');
+                        link.href = result.dataURL;
+                        link.download = result.filename;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        showAlert('successAlert', `文件 ${result.filename} 转换成功并已开始下载！`);
+                    }
+                })
+                .catch(error => {
+                    console.error(`转换失败 ${file.name}:`, error);
+                    showAlert('errorAlert', `文件 ${file.name} 转换失败！`);
+                });
+        }
+
+        // 转换单个图片
+        function convertSingleImage(file, overrideFormat = null) {
+            return new Promise((resolve, reject) => {
+                const widthInput = document.getElementById('width');
+                const heightInput = document.getElementById('height');
+                const quality = document.getElementById('quality').value;
+                
+                const targetFormat = overrideFormat || file.targetFormat || 'png';
+                
+                // 确定目标尺寸：优先使用文件自定义尺寸，其次使用全局尺寸，最后使用原尺寸
+                let targetWidth = file.customWidth || widthInput.value || file.originalWidth || null;
+                let targetHeight = file.customHeight || heightInput.value || file.originalHeight || null;
+
+                // 读取图片
+                const img = new Image();
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    img.onload = function() {
+                        // 如果没有获取到原始尺寸，使用图片的实际尺寸
+                        if (!file.originalWidth) {
+                            file.originalWidth = img.width;
+                            file.originalHeight = img.height;
+                        }
+                        
+                        // 如果仍然没有目标尺寸，使用原图尺寸
+                        if (!targetWidth) targetWidth = img.width;
+                        if (!targetHeight) targetHeight = img.height;
+                        
+                        // 创建Canvas
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+
+                        // 设置尺寸
+                        canvas.width = targetWidth;
+                        canvas.height = targetHeight;
+
+                        // 绘制图片
+                        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+                        // 转换格式
+                        let dataURL;
+                        let mimeType = `image/${targetFormat}`;
+                        
+                        if (targetFormat === 'ico') {
+                            mimeType = 'image/x-icon';
+                            dataURL = canvas.toDataURL('image/png');
+                        } else if (targetFormat === 'jpeg') {
+                            dataURL = canvas.toDataURL('image/jpeg', quality);
+                        } else {
+                            dataURL = canvas.toDataURL(mimeType, targetFormat === 'webp' ? quality : undefined);
+                        }
+
+                        // 生成文件名：保持原文件名，只更改扩展名
+                        const originalName = file.name.substring(0, file.name.lastIndexOf('.'));
+                        const filename = `${originalName}.${targetFormat}`;
+                        const size = `${targetWidth}×${targetHeight}`;
+
+                        resolve({
+                            dataURL: dataURL,
+                            filename: filename,
+                            size: size
+                        });
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 图片预览模态框功能
+        function openModal(src) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImg');
+            modalImg.src = src;
+            modalImg.style.transform = 'scale(1)';
+            currentZoom = 1;
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        function zoomImage(scale) {
+            const modalImg = document.getElementById('modalImg');
+            currentZoom *= scale;
+            modalImg.style.transform = `scale(${currentZoom})`;
+            modalImg.style.transition = 'transform 0.3s ease';
+        }
+
+        // 点击模态框背景关闭
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // 显示进度
+        function updateProgress(percent) {
+            const progressBar = document.getElementById('progressBar');
+            const progress = document.getElementById('progress');
+            progressBar.style.display = 'block';
+            progress.style.width = percent + '%';
+        }
+
+        // 显示提示
+        function showAlert(alertElement, message) {
+            const element = document.getElementById(alertElement);
+            if (message) element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // 初始化UI
+        updateUI();
+    </script>
+</body>
+</html>
